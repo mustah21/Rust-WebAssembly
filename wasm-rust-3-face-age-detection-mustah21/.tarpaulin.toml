@@ -1,0 +1,28 @@
+[tarpaulin]
+# Exclude WASM-specific wrapper code from native coverage
+# These files contain browser APIs and JsValue bindings that cannot be tested natively
+# They are tested separately with wasm-pack test
+
+# Exclude WASM binding code that requires browser environment
+exclude-files = [
+    "src/lib.rs",         # WASM initialization with wasm_bindgen(start)
+    "src/wasm_api.rs",    # WASM bindings and JS interop code
+]
+
+# Include only pure Rust logic modules for native coverage:
+# - types.rs: Coordinate transformations and Bbox logic
+# - utils.rs: Constants and helper functions
+# - preprocessing.rs: Image processing and tensor operations
+# - postprocessing.rs: NMS, IoU, detection parsing algorithms
+# - detector.rs: Internal validation and helper functions
+
+# Run all tests
+run-types = [
+    "Tests",
+]
+
+# Generate output formats
+out = ["Xml", "Html"]
+
+# Target: 85%+ coverage for pure Rust modules
+# WASM bindings tested via wasm-pack test (separate from coverage)

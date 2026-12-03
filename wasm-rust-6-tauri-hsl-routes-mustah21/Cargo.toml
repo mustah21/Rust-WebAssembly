@@ -1,0 +1,26 @@
+[package]
+name = "wasm-rust-6-tauri-hsl-routes-mustah21"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+yew = { version = "0.21", features = ["csr"] }
+js-sys = "0.3"
+wasm-bindgen = "0.2"
+wasm-bindgen-futures = "0.4"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+serde-wasm-bindgen = "0.6"
+gloo-events = "0.2"
+gloo-net = { version = "0.6", features = ["http", "json"] }
+gloo-storage = "0.3"
+gloo-timers = { version = "0.3", features = ["futures"] }
+
+[dependencies.web-sys]
+version = "0.3"
+features = [
+    "Window", "Document", "Element", "HtmlElement", "HtmlInputElement", "HtmlSelectElement",
+    "Event", "EventTarget", "KeyboardEvent", "MouseEvent",
+    "Performance", "Storage", "DomRect", "CssStyleDeclaration", "console",
+    "ScrollIntoViewOptions", "ScrollBehavior", "ScrollLogicalPosition",
+]

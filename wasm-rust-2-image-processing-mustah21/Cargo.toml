@@ -1,0 +1,58 @@
+[package]
+name = "assignment-2b"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+wasm-bindgen = "0.2.108"
+js-sys = "0.3.85"
+serde = { version = "1.0.228", features = ["derive"] }
+serde-wasm-bindgen = "0.6.5"
+serde_json = "1.0.149"
+console_error_panic_hook = "0.1.7"
+wasm-bindgen-futures = "0.4.58"
+
+# Image processing dependencies, all here?
+image = { version = "0.25.9", default-features = false, features = ["png", "jpeg", "webp"] }
+[dependencies.web-sys]
+
+version = "0.3.85"
+features = [
+  "console",
+  "CanvasRenderingContext2d",
+  "Document",
+  "Element",
+  "Event",
+  "HtmlCanvasElement",
+  "HtmlInputElement",
+  "File",
+  "FileList",
+  "Blob",
+  "Url",
+  "Request",
+  "RequestInit", 
+  "RequestMode",
+  "Response",
+  "Window",
+  "ImageData",
+  "HtmlImageElement",
+]
+
+[profile.release]
+# Enable optimizations for WASM
+opt-level = "s"
+lto = true
+codegen-units = 1
+panic = "abort"
+
+[lints.rust]
+# What is this lint even doing here?
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(tarpaulin_include)'] }
+
+
+[dev-dependencies]
+wasm-bindgen-test = "0.3"

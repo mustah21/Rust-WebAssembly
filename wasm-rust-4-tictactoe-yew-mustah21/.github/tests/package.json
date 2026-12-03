@@ -1,0 +1,23 @@
+{
+  "name": "metropolia-wasm-rust",
+  "version": "1.0.0",
+  "description": "Metropolia WebAssembly with Rust assignments",
+  "scripts": {
+    "test": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.58.2",
+    "typescript": "5.9.3",
+    "@types/node": "25.3.2"
+  },
+  "keywords": [
+    "rust",
+    "webassembly",
+    "wasm",
+    "playwright",
+    "testing",
+    "typescript"
+  ],
+  "author": "Jukka Paasonen",
+  "license": "MIT"
+}

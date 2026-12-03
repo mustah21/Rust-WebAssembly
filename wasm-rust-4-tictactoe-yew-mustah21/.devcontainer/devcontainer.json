@@ -1,0 +1,22 @@
+{
+  "name": "Rust Development Container",
+  "image": "mcr.microsoft.com/devcontainers/rust:1-bullseye",
+  "features": {
+    "ghcr.io/devcontainers/features/node:1": {
+      "version": "lts"
+    }
+  },
+  "customizations": {
+    "vscode": {
+      "settings": {
+        "terminal.integrated.defaultProfile.linux": "bash"
+      },
+      "extensions": [
+        "rust-lang.rust-analyzer",
+        "fill-labs.dependi"
+      ]
+    }
+  },
+  "forwardPorts": [8000, 8080, 8880],
+  "postCreateCommand": "cargo install trunk --locked && npm ci"
+}

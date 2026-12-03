@@ -1,0 +1,12 @@
+schema: "classroom50/repo-config/v1"
+classroom: "wasm-rust"
+assignment: "1-fundamental-wasm"
+owner:
+  username: "mustah21"
+  id: 178799777
+  accepted_at: "2026-08-26T10:11:08Z"
+source:
+  owner: "Metropolia-WebAssembly-Rust"
+  owner_id: 316601024
+  repo: "1-fundamental-wasm"
+  branch: "main"

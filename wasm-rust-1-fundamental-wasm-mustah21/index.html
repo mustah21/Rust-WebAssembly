@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Assignment 1: Hello WASM with Rust</title>
+    <style>
+      :root {
+        /* Primary Colors */
+        --color-primary-green: #2e7d32;
+        --color-primary-green-hover: #1b5e20;
+        --color-primary-green-dark: #2d5a2d;
+
+        /* Error Colors */
+        --color-error-red: #f44336;
+        --color-error-red-dark: #8b2635;
+
+        /* Neutral Colors */
+        --color-white: #ffffff;
+        --color-black: #000000;
+        --color-text-primary: #333333;
+        --color-text-secondary: #666666;
+        --color-background-light: #f5f5f5;
+        --color-background-white: #ffffff;
+        --color-border-light: #dddddd;
+        --color-disabled: #cccccc;
+
+        /* Shadows and Effects */
+        --shadow-box: 0 0.125rem 0.625rem rgba(0, 0, 0, 0.1);
+
+        /* Spacing and Sizing */
+        --border-radius: 0.25rem;
+        --border-radius-large: 0.625rem;
+        --spacing-small: 0.3125rem;
+        --spacing-medium: 0.625rem;
+        --spacing-large: 1.25rem;
+        --min-touch-target: 2.75rem;
+      }
+
+      body {
+        font-family: Arial, sans-serif;
+        max-width: 50rem;
+        margin: 0 auto;
+        padding: var(--spacing-large);
+        background-color: var(--color-background-light);
+        line-height: 1.6;
+      }
+      .container {
+        background: var(--color-background-white);
+        padding: var(--spacing-large);
+        border-radius: var(--border-radius-large);
+        box-shadow: var(--shadow-box);
+      }
+      h1 {
+        color: var(--color-text-primary);
+        text-align: center;
+      }
+      .demo-section {
+        margin: var(--spacing-large) 0;
+        padding: 0.9375rem;
+        border: 1px solid var(--color-border-light);
+        border-radius: var(--spacing-small);
+      }
+      .demo-section h2 {
+        margin-top: 0;
+      }
+      .form-group {
+        margin: var(--spacing-medium) 0;
+      }
+      label {
+        display: block;
+        margin-bottom: var(--spacing-small);
+        font-weight: bold;
+        color: var(--color-text-primary);
+      }
+      input {
+        padding: 0.5rem;
+        margin: var(--spacing-small) 0;
+        border: 1px solid var(--color-border-light);
+        border-radius: var(--border-radius);
+        font-size: 1rem;
+        width: 12.5rem;
+      }
+      input:focus {
+        outline: 0.125rem solid var(--color-primary-green);
+        outline-offset: 0.125rem;
+      }
+      button {
+        background-color: var(--color-primary-green);
+        color: var(--color-white);
+        padding: var(--spacing-medium) var(--spacing-large);
+        border: none;
+        border-radius: var(--border-radius);
+        cursor: pointer;
+        margin: var(--spacing-medium) var(--spacing-small) var(--spacing-small)
+          0;
+        font-size: 1rem;
+        min-height: var(--min-touch-target);
+      }
+      button:hover {
+        background-color: var(--color-primary-green-hover);
+      }
+      button:focus {
+        outline: 0.125rem solid var(--color-text-primary);
+        outline-offset: 0.125rem;
+      }
+      button:disabled {
+        background-color: var(--color-disabled);
+        cursor: not-allowed;
+      }
+      .result {
+        margin: var(--spacing-medium) 0;
+        padding: var(--spacing-medium);
+        background-color: var(--color-primary-green-dark);
+        color: var(--color-white);
+        border-left: 0.25rem solid var(--color-primary-green);
+        font-family: monospace;
+        border-radius: var(--border-radius);
+        border: 0.0625rem solid var(--color-primary-green);
+      }
+      .result.hidden {
+        display: none;
+      }
+      .error {
+        background-color: var(--color-error-red-dark);
+        color: var(--color-white);
+        border-left-color: var(--color-error-red);
+        border-color: var(--color-error-red);
+      }
+      .visually-hidden {
+        position: absolute;
+        left: -625rem;
+        width: 0.0625rem;
+        height: 0.0625rem;
+        overflow: hidden;
+      }
+      .loading-status {
+        text-align: center;
+        padding: var(--spacing-large);
+        font-style: italic;
+        color: var(--color-text-secondary);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <header>
+        <h1>Assignment 1: Hello WASM with Rust</h1>
+        <p>
+          This page demonstrates calling Rust functions compiled to WebAssembly.
+          Use the forms below to interact with the WASM module.
+        </p>
+        <div id="loading-status" class="loading-status" aria-live="polite">
+          Loading WebAssembly module...
+        </div>
+      </header>
+
+      <main>
+        <section class="demo-section">
+          <h2>1. Add Two Numbers</h2>
+          <form onsubmit="return false;">
+            <div class="form-group">
+              <label for="num1">First number:</label>
+              <input
+                type="number"
+                id="num1"
+                name="num1"
+                value="10"
+                required
+                title="Enter the first number to add"
+              />
+            </div>
+            <div class="form-group">
+              <label for="num2">Second number:</label>
+              <input
+                type="number"
+                id="num2"
+                name="num2"
+                value="20"
+                required
+                title="Enter the second number to add"
+              />
+            </div>
+            <button
+              type="button"
+              onclick="addNumbers()"
+              aria-describedby="add-result"
+            >
+              Add Numbers
+            </button>
+          </form>
+          <div
+            id="add-result"
+            class="result hidden"
+            role="status"
+            aria-live="polite"
+          ></div>
+        </section>
+
+        <section class="demo-section">
+          <h2>2. Greeting Function</h2>
+          <form onsubmit="return false;">
+            <div class="form-group">
+              <label for="name">Your name:</label>
+              <input
+                type="text"
+                id="name"
+                name="name"
+                value="World"
+                required
+                aria-describedby="name-help"
+              />
+              <div id="name-help" class="visually-hidden">
+                Enter your name to receive a personalized greeting
+              </div>
+            </div>
+            <button
+              type="button"
+              onclick="greetUser()"
+              aria-describedby="greet-result"
+            >
+              Get Greeting
+            </button>
+          </form>
+          <div
+            id="greet-result"
+            class="result hidden"
+            role="status"
+            aria-live="polite"
+          ></div>
+        </section>
+      </main>
+    </div>
+
+    <script type="module">
+      import init, {
+        add_two_numbers,
+        greet,
+      } from "./pkg/assignment_1.js";
+
+      async function run() {
+        await init()
+        console.log("WASM module loaded successfully!");
+
+        // Hide loading status
+        const loadingStatus = document.getElementById("loading-status");
+        loadingStatus.classList.add("visually-hidden");
+
+        // Make functions available globally
+        window.wasmFunctions = {
+          add_two_numbers,
+          greet,
+        };
+
+        // Enable buttons
+        document.querySelectorAll("button").forEach((btn) => {
+          btn.disabled = false;
+          btn.setAttribute("aria-disabled", "false");
+        });
+      }
+
+      window.addNumbers = function () {
+        try {
+          const num1 = parseInt(document.getElementById("num1").value);
+          const num2 = parseInt(document.getElementById("num2").value);
+          const result = window.wasmFunctions.add_two_numbers(num1, num2);
+
+          const resultDiv = document.getElementById("add-result");
+          resultDiv.innerHTML = `${num1} + ${num2} = ${result}`;
+          resultDiv.classList.remove("hidden", "error");
+          resultDiv.classList.add("result");
+        } catch (error) {
+          showError("add-result", error.message);
+        }
+      };
+
+      window.greetUser = function () {
+        try {
+          const name = document.getElementById("name").value;
+          const result = window.wasmFunctions.greet(name);
+
+          const resultDiv = document.getElementById("greet-result");
+          resultDiv.innerHTML = result;
+          resultDiv.classList.remove("hidden", "error");
+          resultDiv.classList.add("result");
+        } catch (error) {
+          showError("greet-result", error.message);
+        }
+      };
+
+      function showError(elementId, message) {
+        const resultDiv = document.getElementById(elementId);
+        resultDiv.innerHTML = `Error: ${message}`;
+        resultDiv.classList.remove("hidden");
+        resultDiv.classList.add("result", "error");
+      }
+
+      // Disable buttons until WASM is loaded
+      document.addEventListener("DOMContentLoaded", () => {
+        document.querySelectorAll("button").forEach((btn) => {
+          btn.disabled = true;
+          btn.setAttribute("aria-disabled", "true");
+        });
+      });
+
+      run().catch(console.error);
+    </script>
+  </body>
+</html>

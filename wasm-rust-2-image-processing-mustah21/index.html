@@ -1,0 +1,448 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Image Filter Application - Assignment 2B</title>
+    <style>
+      :root {
+        --primary-color: #3b82f6;
+        --primary-hover: #2563eb;
+        --background: #f8fafc;
+        --surface: #ffffff;
+        --text: #1e293b;
+        --text-secondary: #64748b;
+        --border: #e2e8f0;
+        --success: #10b981;
+        --error: #ef4444;
+        --warning: #f59e0b;
+        --shadow: 0 0.25rem 0.5rem rgba(0, 0, 0, 0.1);
+        --border-radius: 0.5rem;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      body {
+        font-family:
+          -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu,
+          Cantarell, sans-serif;
+        background-color: var(--background);
+        color: var(--text);
+        line-height: 1.6;
+        padding: 1rem;
+      }
+
+      .container {
+        max-width: 80rem;
+        margin: 0 auto;
+      }
+
+      header {
+        text-align: center;
+        margin-bottom: 2rem;
+      }
+
+      h1 {
+        font-size: 2rem;
+        font-weight: 700;
+        color: var(--text);
+        margin-bottom: 0.5rem;
+      }
+
+      .subtitle {
+        color: var(--text-secondary);
+        font-size: 1.125rem;
+      }
+
+      .loading {
+        display: none;
+        text-align: center;
+        padding: 2rem;
+        color: var(--text-secondary);
+      }
+
+      .main-content {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 2rem;
+        align-items: start;
+        background: var(--surface);
+        border-radius: var(--border-radius);
+        padding: 1.5rem;
+        box-shadow: var(--shadow);
+        border: 1px solid var(--border);
+      }
+
+      .image-section {
+        background: var(--surface);
+        border-radius: var(--border-radius);
+        padding: 1.5rem;
+        box-shadow: var(--shadow);
+        border: 1px solid var(--border);
+      }
+
+      .drag-drop-zone {
+        border: 2px dashed var(--border);
+        border-radius: var(--border-radius);
+        padding: 2rem;
+        text-align: center;
+        cursor: pointer;
+        transition: all 0.2s;
+        background: var(--background);
+      }
+
+      .drag-drop-zone:hover {
+        border-color: var(--primary-color);
+        background: rgba(59, 130, 246, 0.05);
+      }
+
+      .drag-drop-zone.dragover {
+        border-color: var(--primary-color);
+        background: rgba(59, 130, 246, 0.1);
+      }
+
+      .drag-drop-zone p {
+        color: var(--text-secondary);
+        margin-top: 0.5rem;
+      }
+
+      .section-title {
+        font-size: 1.25rem;
+        font-weight: 600;
+        margin-bottom: 1rem;
+        color: var(--text);
+      }
+
+      .input-group {
+        margin-bottom: 1.5rem;
+      }
+
+      label {
+        display: block;
+        font-weight: 500;
+        margin-bottom: 0.5rem;
+        color: var(--text);
+      }
+
+      input[type="file"],
+      input[type="url"],
+      input[type="range"] {
+        width: 100%;
+        padding: 0.75rem;
+        border: 1px solid var(--border);
+        border-radius: var(--border-radius);
+        font-size: 1rem;
+        transition: border-color 0.2s;
+      }
+
+      input[type="file"]:focus,
+      input[type="url"]:focus {
+        outline: none;
+        border-color: var(--primary-color);
+        box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+      }
+
+      input[type="range"] {
+        padding: 0;
+        background: transparent;
+        cursor: pointer;
+      }
+
+      input[type="range"]::-webkit-slider-track {
+        height: 0.5rem;
+        background: var(--border);
+        border-radius: 0.25rem;
+      }
+
+      input[type="range"]::-webkit-slider-thumb {
+        appearance: none;
+        height: 1.25rem;
+        width: 1.25rem;
+        background: var(--primary-color);
+        border-radius: 50%;
+        cursor: pointer;
+        margin-top: -0.375rem;
+      }
+
+      .filter-controls {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
+        gap: 0.75rem;
+        margin-bottom: 1.5rem;
+      }
+
+      .filter-btn {
+        padding: 0.75rem 1rem;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--border-radius);
+        cursor: pointer;
+        font-weight: 500;
+        transition: all 0.2s;
+        text-align: center;
+      }
+
+      .filter-btn:hover {
+        background: var(--primary-color);
+        color: white;
+        border-color: var(--primary-color);
+      }
+
+      .filter-btn:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+        background: var(--surface);
+        color: var(--text);
+        border-color: var(--border);
+      }
+
+      .filter-btn:disabled:hover {
+        background: var(--surface);
+        color: var(--text);
+        border-color: var(--border);
+      }
+
+      .filter-btn.active {
+        background: var(--primary-color);
+        color: white;
+        border-color: var(--primary-color);
+      }
+
+      .parameter-control {
+        display: none;
+        margin-top: 1rem;
+      }
+
+      .parameter-control.visible {
+        display: block;
+      }
+
+      .range-value {
+        font-weight: 600;
+        color: var(--primary-color);
+      }
+
+      .image-container {
+        display: flex;
+        gap: 1rem;
+        overflow-x: auto;
+        padding: 1rem 0;
+      }
+
+      .image-preview {
+        min-width: 20rem;
+        text-align: center;
+      }
+
+      .image-preview h3 {
+        margin-bottom: 0.75rem;
+        font-size: 1.125rem;
+        font-weight: 600;
+      }
+
+      .image-preview img {
+        max-width: 100%;
+        max-height: 25rem;
+        border-radius: var(--border-radius);
+        box-shadow: var(--shadow);
+        border: 1px solid var(--border);
+      }
+
+      .processing-time {
+        margin-top: 0.5rem;
+        font-size: 0.875rem;
+        color: var(--text-secondary);
+      }
+
+      .error-message {
+        background: #fef2f2;
+        color: var(--error);
+        padding: 1rem;
+        border-radius: var(--border-radius);
+        border: 1px solid #fecaca;
+        margin: 1rem 0;
+        display: none;
+      }
+
+      .status-message {
+        background: #f0f9ff;
+        color: var(--primary-color);
+        padding: 0.75rem;
+        border-radius: var(--border-radius);
+        border: 1px solid #bae6fd;
+        margin: 1rem 0;
+        display: none;
+      }
+
+      .url-load-btn {
+        margin-top: 0.5rem;
+      }
+
+      @media (max-width: 64rem) {
+        .main-content {
+          grid-template-columns: 1fr;
+          gap: 1.5rem;
+        }
+
+        .filter-controls {
+          grid-template-columns: repeat(auto-fit, minmax(6rem, 1fr));
+        }
+
+        .image-container {
+          flex-direction: column;
+          align-items: center;
+        }
+
+        .image-preview {
+          min-width: auto;
+          width: 100%;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <header>
+        <h1>Image Filter Application</h1>
+        <p class="subtitle">
+          Assignment 2 - Apply various filters to your images using WebAssembly
+        </p>
+      </header>
+
+      <div class="loading" id="loading">
+        <p>Loading WebAssembly module...</p>
+      </div>
+
+      <main class="main-content" id="mainContent" style="display: none">
+        <section>
+          <h2 class="section-title">Image Loading</h2>
+
+          <div class="input-group">
+            <div class="drag-drop-zone" id="dragDropZone">
+              <label for="fileInput" style="cursor: pointer">
+                <strong>Click to upload or drag image here</strong>
+                <p>Supported formats: JPEG, PNG, WebP</p>
+              </label>
+              <input
+                type="file"
+                id="fileInput"
+                accept="image/*"
+                style="display: none"
+              />
+            </div>
+          </div>
+
+          <div class="input-group">
+            <label for="urlInput">Or Load from URL</label>
+            <input
+              type="url"
+              id="urlInput"
+              placeholder="https://domain/picture.jpg"
+            />
+            <button
+              class="filter-btn btn-secondary url-load-btn"
+              id="urlLoadBtn"
+            >
+              Load from URL
+            </button>
+          </div>
+        </section>
+
+        <section>
+          <h2 class="section-title">Image Filters</h2>
+
+          <div class="filter-controls">
+            <button class="filter-btn" data-filter="original" disabled>
+              Original
+            </button>
+            <button class="filter-btn" data-filter="grayscale" disabled>
+              Grayscale
+            </button>
+            <button class="filter-btn" data-filter="sepia" disabled>
+              Sepia
+            </button>
+            <button class="filter-btn" data-filter="blur" disabled>Blur</button>
+            <button class="filter-btn" data-filter="sharpen" disabled>
+              Sharpen
+            </button>
+            <button class="filter-btn" data-filter="brightness" disabled>
+              Brightness
+            </button>
+            <button class="filter-btn" data-filter="contrast" disabled>
+              Contrast
+            </button>
+            <button class="filter-btn" data-filter="invert" disabled>
+              Invert
+            </button>
+            <button class="filter-btn" data-filter="edge" disabled>
+              Edge Detection
+            </button>
+          </div>
+        </section>
+
+        <section>
+          <h2 class="section-title">Filter Parameters</h2>
+
+          <div class="parameter-control" id="blurControl">
+            <label for="blurRadius"
+              >Blur Radius:
+              <span class="range-value" id="blurValue">5</span>px</label
+            >
+            <input type="range" id="blurRadius" min="1" max="20" value="5" />
+          </div>
+
+          <div class="parameter-control" id="brightnessControl">
+            <label for="brightnessValue"
+              >Brightness:
+              <span class="range-value" id="brightnessValueDisplay"
+                >0</span
+              ></label
+            >
+            <input
+              type="range"
+              id="brightnessValue"
+              min="-127"
+              max="127"
+              value="0"
+            />
+          </div>
+
+          <div class="parameter-control" id="contrastControl">
+            <label for="contrastValue"
+              >Contrast:
+              <span class="range-value" id="contrastValueDisplay"
+                >1.0</span
+              ></label
+            >
+            <input
+              type="range"
+              id="contrastValue"
+              min="0.1"
+              max="3.0"
+              step="0.1"
+              value="1.0"
+            />
+          </div>
+
+          <div class="error-message" id="errorMessage"></div>
+          <div class="status-message" id="statusMessage"></div>
+        </section>
+
+        <section class="image-section">
+          <h2 class="section-title">Image Preview</h2>
+          <div class="image-container" id="imageContainer">
+            <div class="image-preview">
+              <h3>Images will appear here</h3>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script type="module" src="./image-processor.js"></script>
+  </body>
+</html>

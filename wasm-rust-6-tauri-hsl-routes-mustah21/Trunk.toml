@@ -1,0 +1,8 @@
+[watch]
+ignore = ["src-tauri", ".github", "dist", "target"]
+
+[[proxy]]
+backend = "http://127.0.0.1:3001/api/"
+
+[serve]
+port = 3000

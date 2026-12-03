@@ -1,0 +1,12 @@
+schema: "classroom50/repo-config/v1"
+classroom: "wasm-rust"
+assignment: "5-cloud-fibonacci"
+owner:
+  username: "mustah21"
+  id: 178799777
+  accepted_at: "2026-10-07T18:09:04Z"
+source:
+  owner: "Metropolia-WebAssembly-Rust"
+  owner_id: 316601024
+  repo: "5-cloud-fibonacci"
+  branch: "main"

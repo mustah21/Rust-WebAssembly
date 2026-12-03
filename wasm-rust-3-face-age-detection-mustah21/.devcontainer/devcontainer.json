@@ -1,0 +1,22 @@
+{
+  "name": "Rust Development Container",
+  "image": "mcr.microsoft.com/devcontainers/rust:1-bullseye",
+  "features": {
+    "ghcr.io/devcontainers/features/node:1": {
+      "version": "lts"
+    },
+    "ghcr.io/devcontainers/features/python:1": {
+      "version": "3.11"
+    }
+  },
+  "customizations": {
+    "vscode": {
+      "settings": {
+        "terminal.integrated.defaultProfile.linux": "bash"
+      },
+      "extensions": ["rust-lang.rust-analyzer", "fill-labs.dependi"]
+    }
+  },
+  "forwardPorts": [8000, 8080, 8880],
+  "postCreateCommand": "curl https://wasm-bindgen.github.io/wasm-pack/installer/init.sh -sSf | sh && cargo install cargo-tarpaulin && npm ci"
+}
